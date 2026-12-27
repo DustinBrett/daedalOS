@@ -39,7 +39,6 @@
       "hooks": "./hooks",
       "next/dynamic": "./scripts/lif/dynamic.jsx",
       "next/head": "./scripts/lif/head.js",
-      "pages": "./pages",
       "public": "./public",
       "public/.index/desktopIcons.json": "./scripts/lif/index/desktopIcons.json",
       "public/.index/fs.9p.json": "./scripts/lif/index/fs.9p.json",

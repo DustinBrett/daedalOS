@@ -8,6 +8,8 @@ import { getNtpAdjustedTime } from "components/system/Taskbar/Clock/ntp";
 import { type ClockSource } from "contexts/session/types";
 import formats from "styles/defaultTheme/formats";
 
+globalThis.global ??= globalThis;
+
 const MILLISECONDS_IN_SECOND = 1000;
 
 const fontSize = "12px";
@@ -26,20 +28,17 @@ const textPosition = {
 };
 
 const styleClock = (): void => {
-  offscreenContext.scale(
-    globalThis.devicePixelRatio,
-    globalThis.devicePixelRatio
-  );
+  offscreenContext.scale(global.devicePixelRatio, global.devicePixelRatio);
   offscreenContext.fillStyle = textColor;
   offscreenContext.font = `${fontSize} ${formats.systemFont}`;
   offscreenContext.textAlign = "center";
   offscreenContext.textBaseline = "middle";
 
   textPosition.y =
-    Math.floor(offscreenCanvas.height / globalThis.devicePixelRatio / 2) +
+    Math.floor(offscreenCanvas.height / global.devicePixelRatio / 2) +
     CLOCK_TEXT_HEIGHT_OFFSET;
   textPosition.x = Math.floor(
-    offscreenCanvas.width / globalThis.devicePixelRatio / 2
+    offscreenCanvas.width / global.devicePixelRatio / 2
   );
 };
 
@@ -84,13 +83,13 @@ globalThis.addEventListener(
     }
 
     if (
-      "OffscreenCanvas" in globalThis &&
+      "OffscreenCanvas" in global &&
       (data as OffscreenRenderProps)?.devicePixelRatio
     ) {
       const { canvas, clockSize, devicePixelRatio } =
         data as OffscreenRenderProps;
 
-      globalThis.devicePixelRatio = devicePixelRatio;
+      global.devicePixelRatio = devicePixelRatio;
 
       if (canvas instanceof OffscreenCanvas) {
         offscreenCanvas = canvas;

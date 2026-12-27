@@ -232,10 +232,7 @@ const useWallpaper = (
             "message",
             ({ data }: { data: WallpaperMessage }) => {
               if (data.type === "[error]") {
-                if (
-                  wallpaperName === "GALAXY" ||
-                  data.message.includes("getContext")
-                ) {
+                if (data.message.includes("getContext")) {
                   failedOffscreenContext.current = true;
                   loadWallpaper();
                 } else {
@@ -276,7 +273,7 @@ const useWallpaper = (
         )
         .catch(fallbackWallpaper);
     } else if (wallpaperName !== "SLIDESHOW") {
-      // An empty slideshow can itself be the fallback for a failed default.
+      // An empty slideshow may itself be the fallback for a failed wallpaper.
       setWallpaper(DEFAULT_WALLPAPER);
     }
   };
@@ -536,14 +533,7 @@ const useWallpaper = (
         loadWallpaper();
       }
     }
-  }, [
-    colors.background,
-    colors.text,
-    sessionLoaded,
-    wallpaperFit,
-    wallpaperImage,
-    wallpaperName,
-  ]);
+  }, [colors.background, colors.text, sessionLoaded, wallpaperFit, wallpaperImage, wallpaperName]);
 
   useEffect(() => {
     const desktop = desktopRef.current;

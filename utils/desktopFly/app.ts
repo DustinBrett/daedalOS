@@ -491,10 +491,10 @@ export class FlyApp {
     this.container = container;
     // The worker fetches and compiles the circuit itself; until it reports
     // ready the flies run on neutral default commands.
-    this.worker = new Worker(new URL("brain.worker.ts", import.meta.url), {
-      name: "fly-brains",
-      type: "module",
-    });
+    this.worker = new Worker(
+      new URL("brain.worker", import.meta.url),
+      { name: "fly-brains", type: "module" }
+    );
     this.worker.addEventListener("message", this.onBrainMessage, {
       passive: true,
     });

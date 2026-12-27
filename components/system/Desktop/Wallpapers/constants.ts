@@ -30,31 +30,40 @@ export const WALLPAPER_WORKERS: Record<string, () => Worker> = {
   COASTAL_LANDSCAPE: (): Worker =>
     new Worker(
       new URL(
-        "ShaderToy/CoastalLandscape/wallpaper.worker.ts",
+        "ShaderToy/CoastalLandscape/wallpaper.worker",
         import.meta.url
       ),
       { name: "Wallpaper (Coastal Landscape)", type: "module" }
     ),
   GALAXY: (): Worker =>
-    new Worker(new URL("Galaxy/wallpaper.worker.ts", import.meta.url), {
-      name: "Wallpaper (Galaxy)",
-      type: "module",
-    }),
+    new Worker(
+      new URL(
+        "Galaxy/wallpaper.worker",
+        import.meta.url
+      ),
+      { name: "Wallpaper (Galaxy)", type: "module" }
+    ),
   HEXELLS: (): Worker =>
-    new Worker(new URL("hexells/wallpaper.worker.ts", import.meta.url), {
-      name: "Wallpaper (Hexells)",
-      type: "module",
-    }),
+    new Worker(
+      new URL(
+        "hexells/wallpaper.worker",
+        import.meta.url
+      ),
+      { name: "Wallpaper (Hexells)", type: "module" }
+    ),
   STABLE_DIFFUSION: (): Worker =>
     new Worker(
-      new URL("../../../apps/StableDiffusion/sd.worker.ts", import.meta.url),
+      new URL("../../../apps/StableDiffusion/sd.worker", import.meta.url),
       { name: "Wallpaper (Stable Diffusion)", type: "module" }
     ),
   VANTA: (): Worker =>
-    new Worker(new URL("vantaWaves/wallpaper.worker.ts", import.meta.url), {
-      name: "Wallpaper (Vanta Waves)",
-      type: "module",
-    }),
+    new Worker(
+      new URL(
+        "vantaWaves/wallpaper.worker",
+        import.meta.url
+      ),
+      { name: "Wallpaper (Vanta Waves)", type: "module" }
+    ),
 };
 
 export const WALLPAPER_WORKER_NAMES = Object.keys(WALLPAPER_WORKERS);
