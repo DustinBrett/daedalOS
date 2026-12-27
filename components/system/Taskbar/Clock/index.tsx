@@ -1,4 +1,10 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { useTheme } from "styled-components";
 import { measureText } from "components/system/Files/FileEntry/functions";
 import { type LocaleTimeDate } from "components/system/Taskbar/Clock/functions";
@@ -75,10 +81,10 @@ type ClockProps = {
 
 // The worker is rebuilt on clock source changes via useWorker's onMessage dep
 const clockWorkerInit = (): Worker =>
-  new Worker(
-    new URL("components/system/Taskbar/Clock/clock.worker", import.meta.url),
-    { name: "Clock" }
-  );
+  new Worker(new URL("clock.worker.ts", import.meta.url), {
+    name: "Clock",
+    type: "module",
+  });
 
 const Clock: FC<ClockProps> = ({
   calendarVisible,
@@ -95,23 +101,29 @@ const Clock: FC<ClockProps> = ({
   const offScreenClockCanvas = useRef<OffscreenCanvas>(undefined);
   const clockButtonRef = useRef<HTMLButtonElement | null>(null);
   const supportsOffscreenCanvas = hasOffscreenCanvasSupport();
-  const updateTime = ({
-    data,
-    target: clockWorker,
-  }: MessageEvent<ClockWorkerResponse>): void => {
-    if (data === "source") {
-      (clockWorker as Worker).postMessage(clockSource);
-    } else {
-      // The offscreen canvas path skips re-rendering on time changes, so
-      // the accessible name must be kept current imperatively
-      clockButtonRef.current?.setAttribute("aria-label", clockLabel(data.time));
-      setNow((currentNow) =>
-        !offScreenClockCanvas.current || currentNow.date !== data.date
-          ? data
-          : currentNow
-      );
-    }
-  };
+  const updateTime = useCallback(
+    ({
+      data,
+      target: clockWorker,
+    }: MessageEvent<ClockWorkerResponse>): void => {
+      if (data === "source") {
+        (clockWorker as Worker).postMessage(clockSource);
+      } else {
+        // The offscreen canvas path skips re-rendering on time changes, so
+        // the accessible name must be kept current imperatively
+        clockButtonRef.current?.setAttribute(
+          "aria-label",
+          clockLabel(data.time)
+        );
+        setNow((currentNow) =>
+          !offScreenClockCanvas.current || currentNow.date !== data.date
+            ? data
+            : currentNow
+        );
+      }
+    },
+    [clockSource]
+  );
   const clockContextMenu = useClockContextMenu(toggleCalendar);
   const currentWorker = useWorker<ClockWorkerResponse>(
     clockWorkerInit,
@@ -127,14 +139,17 @@ const Clock: FC<ClockProps> = ({
       clock: { fontSize },
     },
   } = useTheme();
-  const getMeasuredWidth = (): number =>
-    Math.min(
-      Math.max(
-        CLOCK_CANVAS_BASE_WIDTH,
-        Math.ceil(measureText(LARGEST_CLOCK_TEXT, fontSize, systemFont))
+  const getMeasuredWidth = useCallback(
+    (): number =>
+      Math.min(
+        Math.max(
+          CLOCK_CANVAS_BASE_WIDTH,
+          Math.ceil(measureText(LARGEST_CLOCK_TEXT, fontSize, systemFont))
+        ),
+        CLOCK_CANVAS_BASE_WIDTH * 1.5
       ),
-      CLOCK_CANVAS_BASE_WIDTH * 1.5
-    );
+    [fontSize, systemFont]
+  );
   const onClockClick = (event: React.MouseEvent<HTMLElement>): void => {
     easterEggOnClick(event);
     toggleCalendar();
@@ -178,6 +193,8 @@ const Clock: FC<ClockProps> = ({
   }, [clockSource]);
 
   useEffect(() => {
+    const controller = new AbortController();
+
     if (supportsOffscreenCanvas) {
       const monitorPixelRatio = (): void =>
         window
@@ -191,11 +208,13 @@ const Clock: FC<ClockProps> = ({
               });
               monitorPixelRatio();
             },
-            ONE_TIME_PASSIVE_EVENT
+            { ...ONE_TIME_PASSIVE_EVENT, signal: controller.signal }
           );
 
       monitorPixelRatio();
     } else setClockWidth(getMeasuredWidth());
+
+    return () => controller.abort();
   }, [currentWorker, getMeasuredWidth, setClockWidth, supportsOffscreenCanvas]);
 
   // eslint-disable-next-line unicorn/no-null

@@ -14,10 +14,10 @@ import { hasOffscreenCanvasSupport } from "utils/functions";
 type WorkerMessage = { data: { message: string; type: string } };
 
 const SD_WORKER = (): Worker =>
-  new Worker(
-    new URL("components/apps/StableDiffusion/sd.worker", import.meta.url),
-    { name: "Stable Diffusion" }
-  );
+  new Worker(new URL("sd.worker.ts", import.meta.url), {
+    name: "Stable Diffusion",
+    type: "module",
+  });
 
 const DEFAULT_PROMPT: Prompt = [
   "A photo of an astronaut riding a horse on Mars",

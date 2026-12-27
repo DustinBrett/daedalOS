@@ -11,16 +11,22 @@ import { preloadLibs } from "utils/functions";
 const setProcessSettings =
   (processId: string, settings: Partial<Process>) =>
   (currentProcesses: Processes): Processes => {
-    const { ...newProcesses } = currentProcesses;
+    const current = currentProcesses[processId];
 
-    if (newProcesses[processId]) {
-      newProcesses[processId] = {
-        ...newProcesses[processId],
-        ...settings,
-      };
+    // A ref callback can run again with the same element on every render.
+    if (
+      !current ||
+      (Object.keys(settings) as (keyof Process)[]).every((key) =>
+        Object.is(current[key], settings[key])
+      )
+    ) {
+      return currentProcesses;
     }
 
-    return newProcesses;
+    return {
+      ...currentProcesses,
+      [processId]: { ...current, ...settings },
+    };
   };
 
 export const closeProcess =

@@ -15,6 +15,43 @@
     "safari >= 13.1",
     "ios_saf >= 13.4"
   ],
+  "lif": {
+    "webapp": "./scripts/lif/main.jsx",
+    "type": "mjs",
+    "alt": [
+      ".js",
+      ".jsx",
+      ".ts",
+      ".tsx",
+      "/index.js",
+      "/index.jsx",
+      "/index.ts",
+      "/index.tsx"
+    ],
+    "web_exports": {
+      "./.index/*": "./scripts/lif/index/*",
+      "./*": "./public/*"
+    },
+    "dependencies": {
+      "browserfs/dist/node/core/node_fs_stats": "./scripts/lif/browserfs.js",
+      "components": "./components",
+      "contexts": "./contexts",
+      "hooks": "./hooks",
+      "next/dynamic": "./scripts/lif/dynamic.jsx",
+      "next/head": "./scripts/lif/head.js",
+      "pages": "./pages",
+      "public": "./public",
+      "public/.index/desktopIcons.json": "./scripts/lif/index/desktopIcons.json",
+      "public/.index/fs.9p.json": "./scripts/lif/index/fs.9p.json",
+      "public/.index/iniIcons.json": "./scripts/lif/index/iniIcons.json",
+      "public/.index/shortcutCache.json": "./scripts/lif/index/shortcutCache.json",
+      "public/.index/startMenuIcons.json": "./scripts/lif/index/startMenuIcons.json",
+      "public/System/BrowserFS/browserfs.min.js": "./scripts/lif/browserfs.js",
+      "scripts": "./scripts",
+      "styles": "./styles",
+      "utils": "./utils"
+    }
+  },
   "scripts": {
     "build": "yarn build:prebuild && next build --webpack && yarn build:minify",
     "build:bundle-analyzer": "yarn build",

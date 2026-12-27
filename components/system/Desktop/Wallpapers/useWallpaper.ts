@@ -232,7 +232,10 @@ const useWallpaper = (
             "message",
             ({ data }: { data: WallpaperMessage }) => {
               if (data.type === "[error]") {
-                if (data.message.includes("getContext")) {
+                if (
+                  wallpaperName === "GALAXY" ||
+                  data.message.includes("getContext")
+                ) {
                   failedOffscreenContext.current = true;
                   loadWallpaper();
                 } else {
@@ -272,7 +275,8 @@ const useWallpaper = (
           wallpaper?.(desktopRef.current, config, fallbackWallpaper)
         )
         .catch(fallbackWallpaper);
-    } else {
+    } else if (wallpaperName !== "SLIDESHOW") {
+      // An empty slideshow can itself be the fallback for a failed default.
       setWallpaper(DEFAULT_WALLPAPER);
     }
   };
@@ -525,12 +529,21 @@ const useWallpaper = (
       wallpaperLoadAbortRef.current?.abort();
 
       if (wallpaperName && !WALLPAPER_WORKER_NAMES.includes(wallpaperName)) {
+        // Without React Compiler the loaders change on every render.
+        // eslint-disable-next-line react/exhaustive-effect-dependencies
         loadFileWallpaper().catch(loadWallpaper);
       } else {
         loadWallpaper();
       }
     }
-  }, [loadFileWallpaper, loadWallpaper, sessionLoaded, wallpaperName]);
+  }, [
+    colors.background,
+    colors.text,
+    sessionLoaded,
+    wallpaperFit,
+    wallpaperImage,
+    wallpaperName,
+  ]);
 
   useEffect(() => {
     const desktop = desktopRef.current;

@@ -1,2 +1,3 @@
 * text=auto eol=crlf
 .husky/* text eol=lf
+scripts/lif/*.sh text eol=lf

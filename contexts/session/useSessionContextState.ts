@@ -1,6 +1,12 @@
 import { basename, dirname } from "path";
 import { type ApiError } from "browserfs/dist/node/core/api_error";
-import { type SetStateAction, useEffect, useRef, useState } from "react";
+import {
+  type SetStateAction,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { WALLPAPER_PATHS } from "components/system/Desktop/Wallpapers/constants";
 import { getShortcutInfo } from "components/system/Files/FileEntry/functions";
 import { type SortBy } from "components/system/Files/FileManager/useSortBy";
@@ -122,10 +128,13 @@ const useSessionContextState = (
         ? currentStackOrder
         : [id, ...currentStackOrder.filter((stackId) => stackId !== id)]
     );
-  const removeFromStack = (id: string): void =>
+  // useFocusable removes the window during effect cleanup. Keep this action
+  // stable so a session update is not treated as a window unmount.
+  const removeFromStack = useCallback((id: string): void => {
     setStackOrder((currentStackOrder) =>
       currentStackOrder.filter((stackId) => stackId !== id)
     );
+  }, []);
   const setWallpaper = (image: string, fit?: WallpaperFit): void => {
     if (fit) setWallpaperFit(fit);
     setWallpaperImage(image);

@@ -42,8 +42,8 @@ export const resizeImage = async (
 ): Promise<Blob> =>
   new Promise((resolve) => {
     const worker = new Worker(
-      new URL("utils/resizeImage.worker", import.meta.url),
-      { name: "Resize Image Worker" }
+      new URL("resizeImage.worker.ts", import.meta.url),
+      { name: "Resize Image Worker", type: "module" }
     );
     const timeoutHandle = setTimeout(() => {
       resolve(blob);

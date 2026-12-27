@@ -57,8 +57,9 @@ const decodeHeic = async (image: Buffer): Promise<Buffer> => {
   if (await supportsImageType("image/heic")) return image;
 
   return new Promise((resolve) => {
-    const worker = new Worker(new URL("utils/heic.worker", import.meta.url), {
+    const worker = new Worker(new URL("heic.worker.ts", import.meta.url), {
       name: "libheif",
+      type: "module",
     });
 
     worker.postMessage(image);

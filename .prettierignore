@@ -1,5 +1,6 @@
 .husky
 .next
+scripts/lif/index
 node_modules
 out
 playwright-report

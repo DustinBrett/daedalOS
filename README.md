@@ -327,6 +327,12 @@ yarn build
 yarn serve
 ```
 
+### Run from source with LIF
+
+[LIF](https://github.com/lif-zone/lif-kernel) uses a browser service worker to resolve dependencies and compile the desktop from source. This runs the same desktop without a Next.js build or application server.
+
+For a local preview, run `npx lif-serve` from the repository root and open http://localhost:3000. The first visit needs network access to download dependencies. The files in `scripts/lif/index/` provide the public file system, shortcut, icon and search indexes for this mode. After staging changes to public files, maintainers can run `sh scripts/lif/update-index.sh` with dependencies installed to refresh them.
+
 ### Docker
 
 ```sh
